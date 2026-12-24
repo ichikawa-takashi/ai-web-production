@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ja" class="is-loading dyn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1ページ5万円から、最短1日。AIで作る、動くWebサイト｜I.T. Web Production（ダイナミック版）</title>
+<meta name="description" content="広告代理店・制作会社さまの制作パートナーとして、LP・Webサイトを独自のAI制作環境でつくります。1ページ5万円から、最短1日。アニメーションをどれだけ入れても料金は変わりません。">
+<meta property="og:title" content="I.T. Web Production｜1ページ5万円から、最短1日。">
+<meta property="og:description" content="独自のAI制作環境で、動きのあるWebサイトを、短く、手頃に。">
+<meta property="og:type" content="website">
+
+<!-- ローディング画面と、本体を隠す指定（CSS の読み込み前に効かせるためインラインで書く） -->
+<style>
+  html { background: #fff; }
+  html.is-loading { overflow: hidden; }
+  html.is-loading body > *:not(#loading) { visibility: hidden; }
+  #loading { position: fixed; inset: 0; z-index: 9999; background: #fff; color: #0E1424; font-family: 'Manrope', system-ui, sans-serif; display: flex; align-items: center; justify-content: center; }
+  #loading .ld-logo { display: flex; align-items: baseline; gap: 10px; overflow: hidden; }
+  #loading .ld-logo b { font-size: 34px; font-weight: 800; letter-spacing: -.02em; animation: ldIn .9s cubic-bezier(.3,.02,.1,1) both; }
+  #loading .ld-logo span { font-size: 13px; font-weight: 600; color: #5B6478; animation: ldIn .9s .08s cubic-bezier(.3,.02,.1,1) both; }
+  #loading .ld-bar { position: absolute; left: 50%; top: calc(50% + 34px); width: 120px; height: 2px; margin-left: -60px; background: #E6EBF5; overflow: hidden; }
+  #loading .ld-bar i { display: block; height: 100%; width: 100%; background: #2F5BFF; transform: scaleX(0); transform-origin: left; transition: transform .4s ease-out; }
+  @keyframes ldIn { from { transform: translateY(110%); } }
+  /* オープニングで動かす要素の最初の状態 */
+  .js .scene .ln > span { transform: translateY(110%); }
+  .js .scene .fx { opacity: 0; }
+  .js .frame i { transform: scale(0); }
+  .js .site-header { transform: translateY(-100%); }
+</style>
+<script>
+  document.documentElement.classList.add('js');
+  // JS が途中で止まっても、本体が隠れたままにならないようにする
+  window.__loadFailSafe = setTimeout(function () {
+    var h = document.documentElement; h.classList.remove('is-loading'); h.classList.remove('js');
+    var l = document.getElementById('loading'); if (l) l.style.display = 'none';
+  }, 9000);
+</script>
+<noscript><style>html.is-loading{overflow:auto!important}html.is-loading body>*{visibility:visible!important}#loading{display:none!important}</style></noscript>
+
+<!-- フォントはページで使う文字だけに絞って自前で置く（文言を変えたら tools/build-fonts.py を実行） -->
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/dynamic.css">
+
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.min.js" crossorigin>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script type="module" src="assets/js/stage-gl.js"></script>
+<script defer src="assets/js/dynamic.js"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230E1424%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-family=%22Arial%22 font-weight=%22700%22 font-size=%2212%22 fill=%22white%22 text-anchor=%22middle%22%3EI.T.%3C/text%3E%3C/svg%3E">
+</head>
+
+<body>
+
+<!-- ========== ローディング ========== -->
+<div id="loading" aria-hidden="true">
+  <div class="ld-logo"><b>I.T.</b><span>Web Production</span></div>
+  <div class="ld-bar"><i id="ldBar"></i></div>
+</div>
+
+<!-- ========== 画面の外枠・シーン名・進み具合 ========== -->
+<div class="frame" aria-hidden="true">
+  <i class="fr-t"></i><i class="fr-r"></i><i class="fr-b"></i><i class="fr-l"></i>
+  <span class="fr-c tl"></span><span class="fr-c tr"></span><span class="fr-c bl"></span><span class="fr-c br"></span>
+  <div class="fr-label"><span id="sceneLabel">Top</span></div>
+  <div class="fr-progress"><i id="sceneProgress"></i></div>
+</div>
+
+<!-- ========== ヘッダー ========== -->
+<header class="site-header">
+  <a href="#top" class="logo" data-goto="0"><b>I.T.</b><span>Web Production</span></a>
+  <nav class="gnav" aria-label="メインメニュー">
+    <a href="#works" data-goto="4"><span data-roll>Works</span></a>
+    <a href="#plan" data-goto="5"><span data-roll>Plan</span></a>
+    <a href="#flow" data-goto="6"><span data-roll>Flow</span></a>
+    <a href="#faq" data-goto="8"><span data-roll>FAQ</span></a>
+  </nav>
+  <a href="#contact" class="btn-contact" data-goto="9"><span data-roll>Contact</span></a>
+  <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu"><span></span><span></span><span class="sr">メニュー</span></button>
+</header>
+
+<nav class="menu" id="menu" aria-label="ページ内メニュー">
+  <ol>
+    <li><a href="#top" data-goto="0">Top</a></li>
+    <li><a href="#message" data-goto="1">Message</a></li>
+    <li><a href="#numbers" data-goto="2">Numbers</a></li>
+    <li><a href="#engine" data-goto="3">Engine</a></li>
+    <li><a href="#works" data-goto="4">Works</a></li>
+    <li><a href="#plan" data-goto="5">Plan</a></li>
+    <li><a href="#flow" data-goto="6">Flow</a></li>
+    <li><a href="#scope" data-goto="7">Scope</a></li>
+    <li><a href="#faq" data-goto="8">FAQ</a></li>
+    <li><a href="#contact" data-goto="9">Contact</a></li>
+  </ol>
+</nav>
+
+<main>
+  <!-- 画面に固定した舞台。1回のスクロールで、画面全体が次の場面へ切り替わる -->
+    <div class="scenes" id="scenes">
+
+      <!-- 01 Top -->
+      <section class="scene s-hero" id="top" data-label="Top" data-tr="tilt">
+        <canvas id="stage" aria-hidden="true"></canvas>
+        <div class="hero-lead">
+          <h1 class="lead">
+            <span class="ln"><span>1ページ5万円、最短1日。</span></span>
+            <span class="ln"><span>動きのあるサイトを、</span></span>
+            <span class="ln"><span>AIの速さで。</span></span>
+          </h1>
+          <p class="hero-sub fx">広告代理店・制作会社さまの制作パートナーとして、LP・Webサイトを独自のAI制作環境でつくります。アニメーションをどれだけ入れても、料金は変わりません。</p>
+          <div class="hero-tags fx">
+            <span><b>¥50,000〜</b>／1ページ</span>
+            <span><b>最短1日</b>で公開</span>
+          </div>
+        </div>
+        <p class="scroll-cue fx" aria-hidden="true"><span>Scroll</span><i></i></p>
+      </section>
+
+      <!-- 02 Message -->
+      <section class="scene s-message" id="message" data-label="Message" data-tr="wipe">
+        <h2 class="en-title" data-chars>Message</h2>
+        <div class="msg-body">
+          <p class="msg-head">
+            <span class="ln"><span>「予算が合わない」で、</span></span>
+            <span class="ln"><span>動きのあるサイトを</span></span>
+            <span class="ln"><span>諦めていませんか。</span></span>
+          </p>
+          <p class="msg-text fx">立体的な演出や、スクロールに合わせて動くサイトは、外注すると予算も期間も大きくなりがちです。クライアントの予算や納期に合わず、提案から外したことはないでしょうか。</p>
+          <p class="msg-text fx">I.T.は、制作の工程そのものをAIで組み直しました。演出の量にかかわらず、1ページ5万円から。代理店さまの提案の幅を広げる、制作パートナーです。</p>
+        </div>
+        <div class="msg-photos" aria-hidden="true">
+          <div class="ph ph1" data-depth="1.2"><img class="fx" src="assets/img/message/review.webp" alt="" width="640" height="800" decoding="async"></div>
+          <div class="ph ph2" data-depth="0.7"><img class="fx" src="assets/img/message/hands.webp" alt="" width="480" height="480" decoding="async"></div>
+          <div class="ph ph3" data-depth="1.6"><img class="fx" src="assets/img/message/meeting.webp" alt="" width="840" height="560" decoding="async"></div>
+        </div>
+      </section>
+
+      <!-- 03 Numbers -->
+      <section class="scene s-numbers" id="numbers" data-label="Numbers" data-tr="split">
+        <h2 class="en-title" data-chars>Numbers</h2>
+        <div class="chara ch-numbers on-dark fx" aria-hidden="true"><img src="assets/img/chara/kawacchi_thumbsup_full_v001.webp" alt="" width="960" height="878" decoding="async"></div>
+        <ul class="num-list">
+          <li class="fx"><p class="num"><small>¥</small><b data-count="50000" data-comma>50,000</b><small>〜</small></p><p class="num-cap">1ページあたりの制作費</p></li>
+          <li class="fx"><p class="num"><b data-count="1">1</b><small>Day</small></p><p class="num-cap">最短の納期（Expressプラン）</p></li>
+          <li class="fx"><p class="num"><small>¥</small><b>0</b></p><p class="num-cap">アニメーションの追加費用</p></li>
+          <li class="fx"><p class="num"><b data-count="5">5</b><small>Days</small></p><p class="num-cap">1週間前のご依頼で、初稿まで</p></li>
+        </ul>
+      </section>
+
+      <!-- 04 Engine -->
+      <section class="scene s-engine" id="engine" data-label="Engine" data-tr="cube">
+        <h2 class="en-title" data-chars>Engine</h2>
+        <div class="eng-body">
+          <p class="eng-head">
+            <span class="ln"><span>何週間もかかっていた工程を、</span></span>
+            <span class="ln"><span>独自のAI制作環境で。</span></span>
+          </p>
+          <p class="eng-text fx">参考サイトの読み解きから、配色と構成の設計、実装、全ブラウザでの検証まで。I.T.は、Web制作のすべての工程に、独自に設計したAIの仕組みを組み込んでいます。積み重ねたデザインの基準と検証の手順が、毎回同じ品質を、短い時間で生み出します。</p>
+          <p class="eng-note fx">AIで作るのに、AIが作ったようには見えない。<br>そのための確認も、工程に組み込んでいます。</p>
+        </div>
+        <!-- 工程ごとに入れ替わる画像（Analyze / Design / Build / Verify） -->
+        <div class="eng-visual fx" aria-hidden="true">
+          <span class="eng-pic is-on"><img src="assets/img/engine/analyze.webp" alt="" width="1200" height="800" decoding="async"></span>
+          <span class="eng-pic"><img src="assets/img/engine/design.webp" alt="" width="1200" height="800" decoding="async"></span>
+          <span class="eng-pic"><img src="assets/img/engine/build.webp" alt="" width="1200" height="800" decoding="async"></span>
+          <span class="eng-pic"><img src="assets/img/engine/verify.webp" alt="" width="1200" height="800" decoding="async"></span>
+        </div>
+        <ol class="eng-steps" aria-label="制作の工程">
+          <li class="is-on"><b>Analyze</b><span>参考サイトの動き・余白・書体を、数値で読み解く</span></li>
+          <li><b>Design</b><span>業種とターゲットから、配色と構成を組み立てる</span></li>
+          <li><b>Build</b><span>立体表現やスクロール演出まで、一気に実装する</span></li>
+          <li><b>Verify</b><span>スマホと主要ブラウザで、表示と動きの軽さを確かめる</span></li>
+        </ol>
+      </section>
+
+      <!-- 05 Works -->
+      <section class="scene s-works" id="works" data-label="Works" data-tr="shrink">
+        <h2 class="en-title" data-chars>Works</h2>
+        <div class="works-stage">
+          <a class="work-card" href="https://ichikawa-takashi.github.io/reaching-fc/" target="_blank" rel="noopener"><img src="assets/img/works/harmonia.webp" alt="ハーモニアFC のトップページ" width="1200" height="750"></a>
+          <a class="work-card" href="https://ichikawa-takashi.github.io/markgate/" target="_blank" rel="noopener"><img src="assets/img/works/solvane.webp" alt="Solvane のトップページ" width="1200" height="750"></a>
+          <a class="work-card" href="https://ichikawa-takashi.github.io/previo/" target="_blank" rel="noopener"><img src="assets/img/works/tsugino.webp" alt="TSUGINO のトップページ" width="1200" height="750"></a>
+          <a class="work-card" href="https://ichikawa-takashi.github.io/selva/" target="_blank" rel="noopener"><img src="assets/img/works/soranote.webp" alt="SORANOTE のトップページ" width="1200" height="750"></a>
+          <a class="work-card" href="https://ichikawa-takashi.github.io/ai-introduction-site/" target="_blank" rel="noopener"><img src="assets/img/works/ai-support.webp" alt="AI業務改善支援のご案内 のトップページ" width="1200" height="750"></a>
+        </div>
+        <div class="works-info">
+          <ul class="works-meta">
+            <li class="is-on"><p class="w-name">ハーモニアFC</p><p class="w-cat">介護・福祉事業者向け　加盟パートナー募集LP</p></li>
+            <li><p class="w-name">Solvane</p><p class="w-cat">エグゼクティブコーチング企業　コーポレートサイト</p></li>
+            <li><p class="w-name">TSUGINO</p><p class="w-cat">転職支援サービス　サービスサイト</p></li>
+            <li><p class="w-name">SORANOTE</p><p class="w-cat">人材紹介会社向け　求人サイト開発のサービスLP</p></li>
+            <li><p class="w-name">AI業務改善支援</p><p class="w-cat">I.T.のサービス紹介LP</p></li>
+          </ul>
+          <p class="works-count"><span id="workNo">1</span> / 5</p>
+          <p class="works-note">※ 掲載サイトの一部は、架空の企業を想定した制作サンプルです。</p>
+        </div>
+      </section>
+
+      <!-- 06 Plan -->
+      <section class="scene s-plan" id="plan" data-label="Plan" data-tr="wipe">
+        <h2 class="en-title" data-chars>Plan</h2>
+        <div class="plans fx">
+          <article class="plan">
+            <h3 class="p-name">Express</h3>
+            <p class="p-price"><b>50,000</b>円〜<small>／1ページ（税別）</small></p>
+            <p class="p-lead">原稿と素材をすべてご支給いただき、一発出しで仕上げます。</p>
+            <dl class="p-spec">
+              <div><dt>納期</dt><dd>最短1日</dd></div>
+              <div><dt>修正</dt><dd>別途お見積り※</dd></div>
+              <div><dt>参考サイト</dt><dd>1件以上ご支給</dd></div>
+              <div><dt>配色</dt><dd>こちらで決定</dd></div>
+            </dl>
+          </article>
+          <article class="plan">
+            <h3 class="p-name">Standard</h3>
+            <p class="p-price"><b>75,000</b>円〜<small>／1ページ（税別）</small></p>
+            <p class="p-lead">ご支給の原稿をもとに、確認を重ねながら仕上げます。</p>
+            <dl class="p-spec">
+              <div><dt>納期</dt><dd>目安1〜2週間</dd></div>
+              <div><dt>修正</dt><dd>2回まで無料</dd></div>
+              <div><dt>参考サイト</dt><dd>1件以上ご支給</dd></div>
+              <div><dt>配色</dt><dd>2〜3案から選択</dd></div>
+            </dl>
+          </article>
+          <article class="plan">
+            <h3 class="p-name">Premium</h3>
+            <p class="p-price"><b>100,000</b>円〜<small>／1ページ（税別）</small></p>
+            <p class="p-lead">ヒアリングシートへのご回答だけで、構成と文章からおつくりします。</p>
+            <dl class="p-spec">
+              <div><dt>納期</dt><dd>目安2〜3週間</dd></div>
+              <div><dt>修正</dt><dd>3回まで無料</dd></div>
+              <div><dt>参考サイト</dt><dd>こちらからご提案</dd></div>
+              <div><dt>配色</dt><dd>2〜3案から選択</dd></div>
+            </dl>
+          </article>
+          <p class="plan-dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i></p>
+        </div>
+        <div class="plan-foot fx">
+          <p><b>全プラン共通</b>構成の設計／文章の整え／イラスト5点まで／スマホ対応／公開作業／アニメーションは量にかかわらず定額</p>
+          <p><b>オプション</b>AIによる写真の作成 1枚1,000円／お手持ちの写真（50〜100枚程度）からの選定は無料／追加修正・下層ページは別途お見積り</p>
+          <p class="p-note">※ 不具合や、参考サイトと比べて明らかに品質が低いと双方で確認できた場合は、無償で対応します。</p>
+        </div>
+      </section>
+
+      <!-- 07 Flow -->
+      <section class="scene s-flow" id="flow" data-label="Flow" data-tr="fall">
+        <div class="flow-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h2 class="en-title" data-chars>Flow</h2>
+        <p class="flow-head">
+          <span class="ln"><span>原稿がそろえば、</span></span>
+          <span class="ln"><span>最短1日で公開。</span></span>
+        </p>
+        <div class="chara ch-flow on-dark fx" aria-hidden="true"><img src="assets/img/chara/duo_guide_wave_full_v001.webp" alt="" width="960" height="640" decoding="async"></div>
+        <div class="flow-wrap">
+        <i class="flow-line" aria-hidden="true"><i id="flowFill"></i></i>
+        <ol class="flow-list">
+          <li class="is-on"><p class="f-no">01</p><h3>ご相談・お見積り</h3><p>メールで、業種・ページ数・ご希望の納期をお知らせください。プランとお見積りをご案内します。</p></li>
+          <li><p class="f-no">02</p><h3>原稿・素材のご支給</h3><p>WordやExcelにまとめたテキストと、参考サイトをお送りください。ワイヤーフレームは不要です。</p></li>
+          <li><p class="f-no">03</p><h3>制作</h3><p>構成・デザイン・アニメーションまで、こちらで一気に仕上げます。Expressなら最短1日です。</p></li>
+          <li><p class="f-no">04</p><h3>ご確認・公開</h3><p>仕上がりをご確認いただき、サーバーへの公開まで対応します。</p></li>
+        </ol>
+        </div>
+        <p class="flow-note fx">最短1日は、こちらの状況により日数をいただく場合があります。1週間前までにご相談いただければ、5日以内に初稿をお出しします。</p>
+      </section>
+
+      <!-- 08 Scope -->
+      <section class="scene s-scope" id="scope" data-label="Scope" data-tr="split2">
+        <h2 class="en-title" data-chars>Scope</h2>
+        <p class="scope-head">
+          <span class="ln"><span>AIにも、得意と不得意があります。</span></span>
+        </p>
+        <div class="scope-cols">
+          <div class="fx">
+            <h3>おまかせください</h3>
+            <ul>
+              <li>LP・コーポレートサイト・採用サイトのトップページ</li>
+              <li>立体表現（WebGL）やスクロールに合わせた演出</li>
+              <li>参考サイトの雰囲気を、そのまま写さずに再現</li>
+              <li>スマホ対応と、表示の軽さの調整</li>
+              <li>文章の整え・イラストの作成</li>
+              <li>写真の作成（1枚1,000円）</li>
+            </ul>
+          </div>
+          <div class="fx">
+            <h3>お受けできないこと</h3>
+            <ul>
+              <li>会員登録・決済・予約などのシステム開発</li>
+              <li>実在の商品・人物・店舗の写真の作成（撮影した写真が必要です）</li>
+              <li>ロゴやブランドを一からつくること</li>
+              <li>検索順位や問い合わせ数などの成果の保証</li>
+              <li>薬機法・景品表示法などの表現のチェック</li>
+              <li>他社サイトをそのまま複製すること</li>
+            </ul>
+          </div>
+        </div>
+        <p class="scope-note fx">ご依頼の内容によっては、AIでは対応が難しいとお伝えする場合があります。</p>
+      </section>
+
+      <!-- 09 FAQ -->
+      <section class="scene s-faq" id="faq" data-label="FAQ" data-tr="cubeX">
+        <h2 class="en-title" data-chars>FAQ</h2>
+        <div class="chara ch-faq on-dark fx" aria-hidden="true"><img src="assets/img/chara/duo_consult_bust_v001.webp" alt="" width="960" height="640" decoding="async"></div>
+        <div class="faq-list" data-scroll>
+          <details class="fx"><summary>修正はお願いできますか？</summary><p>Expressは一発出しのため、修正は別途お見積りです。ただし、不具合や、参考サイトと比べて明らかに品質が低いと双方で確認できた場合は、無償で対応します。修正を前提に進めたい場合は、Standard・Premiumをお選びください。</p></details>
+          <details class="fx"><summary>原稿は、どのような形で渡せばよいですか？</summary><p>WordやExcelにテキストをまとめていただければ十分です。ワイヤーフレームは不要です（ご用意があれば反映します）。</p></details>
+          <details class="fx"><summary>写真の用意がありません。</summary><p>イメージ写真はAIで作成できます（1枚1,000円）。お手持ちの写真を50〜100枚ほどまとめてお送りいただければ、その中から使うものを選んで仕上げることもできます。</p></details>
+          <details class="fx"><summary>アニメーションを増やすと、料金は上がりますか？</summary><p>上がりません。立体表現やスクロールの演出を、どれだけ入れても料金は同じです。</p></details>
+          <details class="fx"><summary>本当に1日でできますか？</summary><p>Expressプランで、原稿・素材・参考サイトがそろっていれば、最短1日で公開できます。こちらの状況により日数をいただく場合もありますが、1週間前までにご相談いただければ、5日以内に初稿をお出しします。</p></details>
+          <details class="fx"><summary>参考サイトは必要ですか？</summary><p>Express・Standardでは、1件以上ご用意ください。複数あると、仕上がりのイメージをより正確に合わせられます。Premiumでは、こちらからご提案します。</p></details>
+        </div>
+      </section>
+
+      <!-- 10 Contact -->
+      <section class="scene s-contact" id="contact" data-label="Contact">
+        <div class="ct-window">
+          <h2 class="en-title ct-title" data-chars>Contact</h2>
+          <p class="ct-head fx">まずは、1ページから。</p>
+          <p class="ct-text fx">案件の概要（業種・ページ数・ご希望の納期）をお送りください。<br>プランとお見積りをご案内します。</p>
+          <a class="ct-mail fx" href="mailto:info@ichi-web-home.com?subject=Web%E5%88%B6%E4%BD%9C%E3%81%AE%E3%81%94%E7%9B%B8%E8%AB%87"><span data-roll>info@ichi-web-home.com</span><i aria-hidden="true">→</i></a>
+        </div>
+        <div class="chara ch-contact fx" aria-hidden="true"><img src="assets/img/chara/duo_hero_thumbs_wave_v001.webp" alt="" width="960" height="640" decoding="async"></div>
+        <footer class="site-footer">
+          <p class="logo"><b>I.T.</b><span>Web Production</span></p>
+          <p class="ft-links"><a href="https://ichikawa-takashi.github.io/ai-introduction-site/" target="_blank" rel="noopener">AI業務改善支援</a></p>
+          <small>© 2026 I.T.</small>
+        </footer>
+      </section>
+
+      <!-- 切り替えの演出に使う面と小さな四角 -->
+      <div class="tr-layer" id="trLayer" aria-hidden="true">
+        <i class="tr-wipe w1"></i><i class="tr-wipe w2"></i>
+        <i class="tr-sq"></i><i class="tr-sq"></i><i class="tr-sq"></i><i class="tr-sq"></i><i class="tr-sq"></i>
+      </div>
+    </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,132 @@
+/* =========================================================
+   ダイナミック版（dynamic.html）だけの上書き
+   - 各シーンを色のついた「1枚の画面」にして、画面ごと回転・ワイプ・分割で切り替える
+   - 文字やカードの配置は style.css をそのまま使う
+   - 動かすのは transform と opacity だけ
+   ========================================================= */
+
+/* ---------- 画面に固定した舞台 ---------- */
+html.dyn.js, html.dyn.js body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.dyn.js main { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 20; }
+html.dyn.js .scenes { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; background: #fff; perspective: 2400px; }
+html.dyn.js .scene { position: absolute; left: 0; top: 0; width: 100%; height: 100vh; height: 100svh; padding-bottom: 0; overflow: hidden; visibility: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform-origin: 50% 50%; }
+html.dyn.js .scene.is-active, html.dyn.js .scene.is-moving { visibility: visible; }
+html.dyn.js .scene.is-moving { will-change: transform; }
+
+/* 動いている画面のふち（白地との境目を見せる） */
+html.dyn.js .scene.is-moving { box-shadow: 0 3rem 8rem rgba(14, 20, 36, .22); }
+
+/* ---------- シーンごとの面の色 ---------- */
+.dyn .s-hero { background: #fff; }
+.dyn .s-message { background: #EEF3FF; }
+.dyn .s-numbers { background: var(--ink); color: #fff; }
+.dyn .s-engine { background: linear-gradient(160deg, #F7F9FF 0%, #DCE6FF 100%); }
+.dyn .s-works { background: var(--blue); color: #fff; }
+.dyn .s-plan { background: #EEF3FF; }
+.dyn .s-flow { background: var(--ink); color: #fff; }
+.dyn .s-scope { background: linear-gradient(200deg, #F7F9FF 0%, #E4EBFB 100%); }
+.dyn .s-faq { background: var(--blue); color: #fff; }
+.dyn .s-contact { background: #fff; }
+
+/* 濃い面の上の文字 */
+.dyn .s-numbers .num-cap { color: rgba(255, 255, 255, .72); border-top-color: rgba(255, 255, 255, .28); }
+.dyn .s-works .w-cat, .dyn .s-works .works-note { color: rgba(255, 255, 255, .75); }
+.dyn .s-works .work-card { box-shadow: 0 3rem 6rem rgba(8, 14, 40, .35); }
+.dyn .s-flow .flow-line { background: rgba(255, 255, 255, .2); }
+.dyn .s-flow .flow-line i { background: #fff; }
+.dyn .s-flow .f-no { color: #8FA8FF; }
+.dyn .s-flow .flow-note { color: rgba(255, 255, 255, .7); }
+.dyn .s-faq .faq-list details { color: var(--ink); }
+
+/* 右端のシーン名・進み具合（濃い面のときは白に） */
+.dyn .fr-label span { transition: transform .5s var(--ease), opacity .5s, color .4s; }
+.dyn .fr-progress, .dyn .fr-progress i { transition: background .4s; }
+html.dyn.is-dark .fr-label span { color: #fff; }
+html.dyn.is-dark .fr-progress { background: rgba(255, 255, 255, .25); }
+html.dyn.is-dark .fr-progress i { background: #fff; }
+.dyn .fr-progress i { transition: transform .9s var(--ease), background .4s; }
+@media (max-width: 1023px) {
+  html.dyn.is-dark .fr-progress { background: transparent; }
+}
+
+/* ---------- Top：WebGL はこの画面の中に置き、画面と一緒に動かす ---------- */
+html.dyn #stage { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+
+/* ---------- Contact（最後のシーン。フッターも同じ画面に入れる） ---------- */
+.dyn .s-contact .ct-window { min-height: 0; padding-top: 4rem; padding-left: 0; box-shadow: none; }
+.dyn .s-contact .site-footer { position: absolute; left: 0; bottom: var(--fx); width: 100%; z-index: 1; background: transparent; }
+.dyn .s-contact .ct-mail { will-change: auto; }
+
+/* ---------- 切り替えの演出用の面と四角 ---------- */
+.tr-layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 50; pointer-events: none; }
+.tr-wipe { position: absolute; left: -25%; top: -25%; width: 150%; height: 150%; visibility: hidden; will-change: transform; }
+.tr-wipe.w1 { background: var(--blue); }
+.tr-wipe.w2 { background: var(--ink); }
+.tr-sq { position: absolute; left: 50%; top: 50%; width: 2.4rem; height: 2.4rem; margin-left: -1.2rem; margin-top: -1.2rem; background: var(--blue); opacity: 0; will-change: transform, opacity; }
+.tr-sq:nth-child(2n) { background: #fff; width: 1.4rem; height: 1.4rem; margin-left: -.7rem; margin-top: -.7rem; }
+.tr-sq:nth-child(5) { background: #FF8A3D; width: 1rem; height: 1rem; margin-left: -.5rem; margin-top: -.5rem; }
+
+/* 斜めに割れる切り替え：回転させた器で切り抜き、中の複製を逆に回してまっすぐ見せる */
+.tr-half { position: absolute; overflow: hidden; z-index: 40; box-shadow: 0 0 6rem rgba(14, 20, 36, .3); will-change: transform; }
+.tr-half > .scene { visibility: visible !important; }
+
+/* ---------- Flow：段が進むごとに背景が明るくなる（色の面を重ね、opacity だけで切り替える） ---------- */
+.flow-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.flow-bg i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; will-change: opacity; }
+.flow-bg i:nth-child(1) { background: #15265A; }
+.flow-bg i:nth-child(2) { background: #1D3B9C; }
+.flow-bg i:nth-child(3) { background: var(--blue); }
+html.dyn .s-flow .en-title, html.dyn .s-flow .flow-head { position: relative; }
+
+/* ---------- キャラクター（ichi_icon の承認済み素材。縦横比を保ち、切り抜かない） ---------- */
+.chara { position: absolute; pointer-events: none; }
+.chara img { position: relative; display: block; width: 100%; height: auto; animation: charaFloat 6s ease-in-out infinite; }
+/* 濃い面の上では、紺のジャケットが沈まないよう後ろを少し明るくする */
+.chara.on-dark::before { content: ''; position: absolute; left: 12%; top: 6%; width: 76%; height: 92%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0)); }
+@keyframes charaFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.2rem); } }
+.scene:not(.is-active) .chara img { animation-play-state: paused; }
+.ch-numbers { right: calc(var(--fx) + 12rem); top: calc(var(--ft) + 3rem); width: 34rem; }
+.ch-flow { right: calc(var(--fx) + 10rem); top: calc(var(--ft) + 2rem); width: 50rem; }
+.ch-faq { left: calc(var(--fx) + 3rem); bottom: calc(var(--fx) + 3rem); width: 46rem; }
+.ch-contact { right: calc(var(--fx) + 8rem); top: calc(var(--ft) + 10rem); width: 66rem; }
+@media (max-width: 1023px) {
+  .chara { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chara img { animation: none; }
+}
+
+/* ---------- Engine：右下の工程を読みやすく（番号・大きめの文字・現在地の青い線） ---------- */
+.dyn .eng-steps { right: calc(var(--fx) + 7rem); bottom: calc(var(--fx) + 4.4rem); width: 56rem; }
+.dyn .eng-steps li { position: relative; grid-template-columns: 5.2rem 11.6rem 1fr; gap: 0; align-items: baseline; padding-top: 1.8rem; padding-bottom: 1.8rem; padding-left: 2rem; opacity: .3; }
+.dyn .eng-steps li::before { content: '01'; font-family: var(--font-en); font-size: 1.4rem; font-weight: 700; color: var(--blue); }
+.dyn .eng-steps li::after { content: ''; position: absolute; left: 0; top: 1.6rem; bottom: 1.6rem; width: 3px; background: var(--blue); transform: scaleY(0); transform-origin: top; transition: transform .6s var(--ease); }
+.dyn .eng-steps li:nth-child(2)::before { content: '02'; }
+.dyn .eng-steps li:nth-child(3)::before { content: '03'; }
+.dyn .eng-steps li:nth-child(4)::before { content: '04'; }
+.dyn .eng-steps li.is-on { opacity: 1; }
+.dyn .eng-steps li.is-on::after { transform: scaleY(1); }
+.dyn .eng-steps b { font-size: 2.4rem; line-height: 1.2; }
+.dyn .eng-steps span { font-size: 1.5rem; line-height: 1.8; }
+/* 工程ごとの画像（角丸のカード）。切り替わるとき、次の絵が少し大きい状態から落ち着く */
+.dyn .eng-visual { position: absolute; right: calc(var(--fx) + 7rem); top: calc(var(--ft) + 3rem); width: 56rem; aspect-ratio: 3 / 2; border-radius: 1.6rem; overflow: hidden; background: #E9EFFE; }
+.eng-pic { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; transform: scale(1.06); transition: opacity .6s, transform 1.2s var(--ease); }
+.eng-pic.is-on { opacity: 1; transform: none; }
+.eng-pic img { width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 1023px) {
+  .dyn .eng-steps { right: calc(var(--fx) + 1.8rem); bottom: calc(var(--fx) + 2.4rem); width: auto; }
+  .dyn .eng-steps li { grid-template-columns: 3.6rem 9rem 1fr; padding-top: 1.2rem; padding-bottom: 1.2rem; padding-left: 1.4rem; }
+  .dyn .eng-steps li::before { font-size: 1.2rem; }
+  .dyn .eng-steps b { font-size: 1.8rem; }
+  .dyn .eng-steps span { font-size: 1.35rem; }
+  .dyn .eng-visual { left: calc(var(--fx) + 1.8rem); right: calc(var(--fx) + 1.8rem); top: calc(var(--ft) + 39rem); bottom: calc(var(--fx) + 10.4rem); width: auto; aspect-ratio: auto; max-height: 24rem; margin-top: auto; border-radius: 1.2rem; }
+}
+
+/* 読み込み直後、ローディング画面の下で全シーンを一度描画しておく（js の start() が数フレームだけ付ける） */
+html.dyn.is-warm .scene { visibility: visible; }
+html.dyn.is-warm .scene .fx { opacity: 1 !important; }
+html.dyn.is-warm .eng-pic { opacity: 1; }
+
+/* JS が無効なとき：普通の縦長ページとして読めるようにする */
+html.dyn:not(.js) .tr-layer { display: none; }
+html.dyn:not(.js) #stage { position: fixed; z-index: -1; }
