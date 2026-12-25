@@ -1,0 +1,227 @@
+{
+  "duo_consult": {
+    "file": "assets/img/seq/duo_consult.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 432,
+    "ch": 320,
+    "foot": 0.0063,
+    "kind": "placeholder"
+  },
+  "duo_creative": {
+    "file": "assets/img/seq/duo_creative.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 432,
+    "ch": 320,
+    "foot": 0.0125,
+    "kind": "placeholder"
+  },
+  "duo_guide": {
+    "file": "assets/img/seq/duo_guide.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 432,
+    "ch": 320,
+    "foot": 0.0063,
+    "kind": "placeholder"
+  },
+  "duo_guide_wave": {
+    "file": "assets/img/seq/duo_guide_wave.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 432,
+    "ch": 320,
+    "foot": 0.0156,
+    "kind": "placeholder"
+  },
+  "duo_guts": {
+    "file": "assets/img/seq/duo_guts.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 432,
+    "ch": 320,
+    "foot": 0.0063,
+    "kind": "placeholder"
+  },
+  "duo_hero": {
+    "file": "assets/img/seq/duo_hero.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 432,
+    "ch": 320,
+    "foot": 0.0,
+    "kind": "placeholder"
+  },
+  "duo_idea": {
+    "file": "assets/img/seq/duo_idea.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 432,
+    "ch": 320,
+    "foot": 0.0063,
+    "kind": "placeholder"
+  },
+  "duo_laptop": {
+    "file": "assets/img/seq/duo_laptop.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 432,
+    "ch": 320,
+    "foot": 0.0187,
+    "kind": "placeholder"
+  },
+  "duo_read": {
+    "file": "assets/img/seq/duo_read.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 432,
+    "ch": 320,
+    "foot": 0.0031,
+    "kind": "placeholder"
+  },
+  "icchy_confidence": {
+    "file": "assets/img/seq/icchy_confidence.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 288,
+    "ch": 320,
+    "foot": 0.0219,
+    "kind": "placeholder"
+  },
+  "icchy_guide": {
+    "file": "assets/img/seq/icchy_guide.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 192,
+    "ch": 320,
+    "foot": 0.0219,
+    "kind": "placeholder"
+  },
+  "icchy_laugh": {
+    "file": "assets/img/seq/icchy_laugh.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 288,
+    "ch": 320,
+    "foot": 0.0469,
+    "kind": "placeholder"
+  },
+  "icchy_motivation": {
+    "file": "assets/img/seq/icchy_motivation.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 315,
+    "ch": 320,
+    "foot": 0.0281,
+    "kind": "placeholder"
+  },
+  "icchy_ok": {
+    "file": "assets/img/seq/icchy_ok.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 288,
+    "ch": 320,
+    "foot": 0.0344,
+    "kind": "placeholder"
+  },
+  "icchy_ok_smile": {
+    "file": "assets/img/seq/icchy_ok_smile.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 432,
+    "ch": 320,
+    "foot": 0.0156,
+    "kind": "placeholder"
+  },
+  "icchy_smile": {
+    "file": "assets/img/seq/icchy_smile.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 288,
+    "ch": 320,
+    "foot": 0.0406,
+    "kind": "placeholder"
+  },
+  "icchy_think": {
+    "file": "assets/img/seq/icchy_think.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 288,
+    "ch": 320,
+    "foot": 0.0312,
+    "kind": "placeholder"
+  },
+  "icchy_think_smile": {
+    "file": "assets/img/seq/icchy_think_smile.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 315,
+    "ch": 320,
+    "foot": 0.0406,
+    "kind": "placeholder"
+  },
+  "idea": {
+    "file": "assets/img/seq/idea.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 315,
+    "ch": 320,
+    "foot": 0.0781,
+    "kind": "placeholder"
+  },
+  "laptop": {
+    "file": "assets/img/seq/laptop.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 432,
+    "ch": 320,
+    "foot": 0.0531,
+    "kind": "placeholder"
+  },
+  "magnifier": {
+    "file": "assets/img/seq/magnifier.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 315,
+    "ch": 320,
+    "foot": 0.0594,
+    "kind": "placeholder"
+  },
+  "think": {
+    "file": "assets/img/seq/think.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 315,
+    "ch": 320,
+    "foot": 0.0625,
+    "kind": "placeholder"
+  },
+  "thumbsup": {
+    "file": "assets/img/seq/thumbsup.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 315,
+    "ch": 320,
+    "foot": 0.0719,
+    "kind": "placeholder"
+  },
+  "walk": {
+    "file": "assets/img/seq/walk.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 263,
+    "ch": 320,
+    "foot": 0.0906,
+    "kind": "placeholder"
+  },
+  "wave": {
+    "file": "assets/img/seq/wave.webp",
+    "frames": 36,
+    "cols": 6,
+    "cw": 315,
+    "ch": 320,
+    "foot": 0.0563,
+    "kind": "placeholder"
+  }
+}

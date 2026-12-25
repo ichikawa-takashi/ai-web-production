@@ -270,6 +270,8 @@ export function initStage(canvas) {
   });
 
   let poses = buildPoses(sp ? SP : PC, count);
+  // 外から舞台に物を足すための呼び出し口（index.html のかわっちが使う。使わないページには影響しない）
+  const hooks = { tick: [], scene: [] };
   let current = 0, progress = 0, smoothP = 0, ringAngle = 0;
   const mouse = { x: 0, y: 0, cx: 0, cy: 0 };
   let halfH = 1, halfW = 1, spScale = 1;
@@ -289,6 +291,7 @@ export function initStage(canvas) {
   // 配置を組み替える
   function applyScene(i, immediate) {
     current = i;
+    hooks.scene.forEach((f) => f(i, immediate));
     const P = poses[i];
     const gsap = window.gsap;
     const dur = immediate ? 0 : .95;
@@ -366,11 +369,20 @@ export function initStage(canvas) {
       sh.mesh.rotation.z += sh.spin[2] * dt;
       sh.mat.uniforms.uOpacity.value = sh.intro.o;
     });
+    for (let k = 0; k < hooks.tick.length; k++) hooks.tick[k](dt, t);
     renderer.render(scene, camera);
   }
 
   const api = {
     renderer,
+    ext: {
+      scene, camera, renderer, camZ,
+      get current() { return current; },
+      get progress() { return smoothP; },
+      get mouse() { return mouse; },
+      onTick(f) { hooks.tick.push(f); },
+      onScene(f) { hooks.scene.push(f); },
+    },
     setScene(i) { if (i !== current) applyScene(i, false); },
     setProgress(p) { progress = p; },
     setMouse(x, y) { mouse.x = x; mouse.y = y; },

@@ -45,6 +45,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
 <script type="module" src="assets/js/stage-gl.js"></script>
+<script type="module" src="assets/js/mascot-gl.js"></script>
 <script defer src="assets/js/main.js"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230E1424%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-family=%22Arial%22 font-weight=%22700%22 font-size=%2212%22 fill=%22white%22 text-anchor=%22middle%22%3EI.T.%3C/text%3E%3C/svg%3E">
 </head>
@@ -200,12 +201,12 @@
           <article class="plan">
             <h3 class="p-name">Express</h3>
             <p class="p-price"><b>50,000</b>円〜<small>／1ページ（税別）</small></p>
-            <p class="p-lead">原稿と素材をすべてご支給いただき、一発出しで仕上げます。</p>
+            <p class="p-lead">配色などのご指定も自由です。原稿と素材をご支給いただき、一発出しで仕上げます。</p>
             <dl class="p-spec">
               <div><dt>納期</dt><dd>最短1日</dd></div>
               <div><dt>修正</dt><dd>別途お見積り※</dd></div>
               <div><dt>参考サイト</dt><dd>1件以上ご支給</dd></div>
-              <div><dt>配色</dt><dd>こちらで決定</dd></div>
+              <div><dt>配色</dt><dd>ご指定いただけます</dd></div>
             </dl>
           </article>
           <article class="plan">
@@ -247,7 +248,6 @@
           <span class="ln"><span>最短1日で公開。</span></span>
         </p>
         <div class="flow-wrap">
-        <div class="lp-chara lp-chara--flow" aria-hidden="true"><img class="fx" src="assets/img/chara/duo_guide_wave_full_v001.webp" alt="" width="960" height="640" decoding="async"></div>
         <i class="flow-line" aria-hidden="true"><i id="flowFill"></i></i>
         <ol class="flow-list">
           <li class="is-on"><p class="f-no">01</p><h3>ご相談・お見積り</h3><p>メールで、業種・ページ数・ご希望の納期をお知らせください。プランとお見積りをご案内します。</p></li>
@@ -290,15 +290,13 @@
           </div>
         </div>
         <p class="scope-note fx">ご依頼の内容によっては、AIでは対応が難しいとお伝えする場合があります。</p>
-        <div class="lp-chara lp-chara--scope" aria-hidden="true"><img class="fx" src="assets/img/chara/kawacchi_magnifier_full_v001.webp" alt="" width="560" height="512" decoding="async"></div>
       </section>
 
       <!-- 09 FAQ -->
       <section class="scene s-faq" id="faq" data-label="FAQ" data-len="0.8" data-len-sp="0.8">
         <h2 class="en-title" data-chars>FAQ</h2>
-        <div class="lp-chara lp-chara--faq" aria-hidden="true"><img class="fx" src="assets/img/chara/duo_consult_bust_v001.webp" alt="" width="960" height="640" decoding="async"></div>
         <div class="faq-list" data-lenis-prevent>
-          <details class="fx"><summary>修正はお願いできますか？</summary><p>Expressは一発出しのため、修正は別途お見積りです。ただし、不具合や、参考サイトと比べて明らかに品質が低いと双方で確認できた場合は、無償で対応します。修正を前提に進めたい場合は、Standard・Premiumをお選びください。</p></details>
+          <details class="fx"><summary>修正はお願いできますか？</summary><p>Expressは一発出しのため、修正は別途お見積りです。配色や雰囲気のご指定は自由ですので、ご要望は最初にまとめてお伝えください。なお、不具合や、参考サイトと比べて明らかに品質が低いと双方で確認できた場合は、無償で対応します。修正を前提に進めたい場合は、Standard・Premiumをお選びください。</p></details>
           <details class="fx"><summary>原稿は、どのような形で渡せばよいですか？</summary><p>WordやExcelにテキストをまとめていただければ十分です。ワイヤーフレームは不要です（ご用意があれば反映します）。</p></details>
           <details class="fx"><summary>写真の用意がありません。</summary><p>イメージ写真はAIで作成できます（1枚1,000円）。お手持ちの写真を50〜100枚ほどまとめてお送りいただければ、その中から使うものを選んで仕上げることもできます。</p></details>
           <details class="fx"><summary>アニメーションを増やすと、料金は上がりますか？</summary><p>上がりません。立体表現やスクロールの演出を、どれだけ入れても料金は同じです。</p></details>

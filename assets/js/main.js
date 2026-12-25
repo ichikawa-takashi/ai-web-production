@@ -35,6 +35,14 @@ $$('[data-roll]').forEach((el) => {
 let gl = null;
 try { gl = window.StageGL && window.StageGL.initStage($('#stage')); } catch (e) { gl = null; }
 if (gl) html.classList.add('has-gl');
+// かわっち：index.html は 3D（mascot-gl.js）、sequence.html は画像シーケンス（seq-chara.js）。どちらもなければ出さない
+// いまのシーン番号（Contact は scenes.length）とシーン内の進み具合を、ほかのスクリプトから読めるようにしておく
+const sceneState = window.SceneState = { current: 0, progress: 0 };
+let mascot = null;
+try {
+  if (gl && window.MascotGL) mascot = window.MascotGL.attach(gl);
+  else if (window.SeqChara) mascot = window.SeqChara.attach(sceneState);
+} catch (e) { mascot = null; console.error(e); }
 
 // ---------- スムーズスクロール ----------
 const lenis = window.Lenis ? new window.Lenis({ lerp: .1, smoothWheel: true }) : null;
@@ -213,6 +221,8 @@ function update() {
       autoMove(trackTop + (i > prev ? starts[i] + 2 : starts[i] + lens[i] - 2));
     }
   }
+  sceneState.current = pos > total + vh * .35 ? scenes.length : current;
+  sceneState.progress = pos > total ? .5 : local[current];
   // Contact に入ったら WebGL の配置を切り替える
   if (gl) {
     if (pos > total + vh * .35) gl.setScene(scenes.length);
@@ -292,6 +302,7 @@ function start() {
   const ld = $('#loading');
   gsap.to(ld, { opacity: 0, duration: .5, ease: 'power1.out', onComplete: () => { ld.style.display = 'none'; } });
   if (gl) gl.intro();
+  if (mascot) mascot.intro(1.1);
   setTimeout(() => html.classList.add('is-opened'), 250);
   setTimeout(() => update(), 650);
   // Works の画像は、手が空いたときに先にデコードしておく（カードが出た瞬間につまらないように）

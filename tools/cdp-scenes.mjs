@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 // 使い方: node cdp-scenes.mjs <url> <出力名> <幅> <高さ> <port> action...
-// action: goto:N（メニューのリンクを押す）/ by:px（スクロール）/ wait:ms
+// action: goto:N（メニューのリンクを押す）/ by:px（スクロール）/ wheel:回数 / eval:式（ページ内で実行して結果を表示）
 const [,, url, out, w, h, port, ...acts] = process.argv;
 const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   ['--headless=new','--hide-scrollbars',`--remote-debugging-port=${port}`,'--enable-unsafe-swiftshader','--ignore-gpu-blocklist',
@@ -25,7 +25,8 @@ let n = 0;
 const shot = async (name) => { const r = await send('Page.captureScreenshot', { format:'png' }); writeFileSync(`${out}_${String(n++).padStart(2,'0')}_${name}.png`, Buffer.from(r.data, 'base64')); };
 await shot('open');
 for (const a of acts) {
-  const [k, v] = a.split(':');
+  const k = a.slice(0, a.indexOf(':')), v = a.slice(a.indexOf(':') + 1);
+  if (k === 'eval') { const r = await send('Runtime.evaluate', { expression: v, returnByValue: true }); console.log('eval', v, '=>', JSON.stringify(r.result.value ?? r.exceptionDetails?.text)); }
   if (k === 'goto') { await send('Runtime.evaluate', { expression: `document.querySelector('.menu [data-goto="${v}"]').click()` }); await sleep(2600); await shot('goto'+v); }
   if (k === 'by') { await send('Runtime.evaluate', { expression: `window.scrollBy(0, ${v})` }); await sleep(2600); await shot('by'+v); }
   if (k === 'wheel') { for (let i=0;i<+v;i++){ await send('Input.dispatchMouseEvent',{type:'mouseWheel',x:400,y:400,deltaX:0,deltaY:100}); await sleep(40);} await sleep(2600); await shot('wheel'+v); }
